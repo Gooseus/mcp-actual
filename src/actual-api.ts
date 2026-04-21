@@ -145,6 +145,56 @@ export async function getRules(): Promise<RuleEntity[]> {
 // ----------------------------
 
 /**
+ * Create a new account (ensures API is initialized).
+ *
+ * @param args - Account fields. `name` is required; `offbudget` and `closed` are optional.
+ * @param initialBalance - Optional starting balance in integer cents (positive for assets, negative for liabilities).
+ * @returns The new account's id.
+ */
+export async function createAccount(args: Omit<APIAccountEntity, 'id'>, initialBalance?: number): Promise<string> {
+  await initActualApi();
+  return api.createAccount(args, initialBalance);
+}
+
+/**
+ * Update an account (ensures API is initialized).
+ *
+ * @param id - The account id.
+ * @param fields - Partial account fields to update (e.g. `name`, `offbudget`).
+ */
+export async function updateAccount(id: string, fields: Partial<APIAccountEntity>): Promise<void> {
+  await initActualApi();
+  return api.updateAccount(id, fields);
+}
+
+/**
+ * Close an account (ensures API is initialized). Non-destructive — account is preserved and can be reopened.
+ *
+ * If the account has a remaining balance, both `transferAccountId` and (for income accounts) `transferCategoryId`
+ * may be required so Actual knows where to move the residual funds.
+ */
+export async function closeAccount(id: string, transferAccountId?: string, transferCategoryId?: string): Promise<void> {
+  await initActualApi();
+  return api.closeAccount(id, transferAccountId, transferCategoryId);
+}
+
+/**
+ * Reopen a closed account (ensures API is initialized).
+ */
+export async function reopenAccount(id: string): Promise<void> {
+  await initActualApi();
+  return api.reopenAccount(id);
+}
+
+/**
+ * Delete an account (ensures API is initialized). Destructive — transaction history is lost.
+ */
+export async function deleteAccount(id: string): Promise<void> {
+  await initActualApi();
+  return api.deleteAccount(id);
+}
+
+/**
  * Create a new payee (ensures API is initialized)
  */
 export async function createPayee(args: Record<string, unknown>): Promise<string> {
