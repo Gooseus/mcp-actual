@@ -16,8 +16,10 @@ import * as getGroupedCategories from './categories/get-grouped-categories/index
 import * as updateCategoryGroup from './categories/update-category-group/index.js';
 import * as updateCategory from './categories/update-category/index.js';
 import * as getAccounts from './get-accounts/index.js';
+import * as getBudgetMonth from './get-budget-month/index.js';
 import * as getTransactions from './get-transactions/index.js';
 import * as monthlySummary from './monthly-summary/index.js';
+import * as setBudgetAmount from './set-budget-amount/index.js';
 import * as createPayee from './payees/create-payee/index.js';
 import * as deletePayee from './payees/delete-payee/index.js';
 import * as getPayees from './payees/get-payees/index.js';
@@ -39,12 +41,14 @@ const readTools = [
   monthlySummary,
   balanceHistory,
   getAccounts,
+  getBudgetMonth,
   getGroupedCategories,
   getPayees,
   getRules,
 ];
 
 const writeTools = [
+  setBudgetAmount,
   createCategory,
   updateCategory,
   deleteCategory,

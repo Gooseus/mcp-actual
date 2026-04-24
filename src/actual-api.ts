@@ -140,9 +140,31 @@ export async function getRules(): Promise<RuleEntity[]> {
   return api.getRules();
 }
 
+/**
+ * Get a budget month's full state: category allocations, totals, carryover, etc. (ensures API is initialized).
+ *
+ * @param month - Month in YYYY-MM format (e.g. "2026-04")
+ */
+export async function getBudgetMonth(month: string): ReturnType<typeof api.getBudgetMonth> {
+  await initActualApi();
+  return api.getBudgetMonth(month);
+}
+
 // ----------------------------
 // ACTION
 // ----------------------------
+
+/**
+ * Set a category's budgeted amount for a given month (ensures API is initialized).
+ *
+ * @param month - Month in YYYY-MM format.
+ * @param categoryId - The category's UUID.
+ * @param amount - Integer cents (e.g. 14000 for $140.00). Set to 0 to clear the allocation.
+ */
+export async function setBudgetAmount(month: string, categoryId: string, amount: number): Promise<void> {
+  await initActualApi();
+  return api.setBudgetAmount(month, categoryId, amount);
+}
 
 /**
  * Create a new payee (ensures API is initialized)
