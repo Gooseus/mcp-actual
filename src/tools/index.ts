@@ -15,7 +15,12 @@ import * as deleteCategory from './categories/delete-category/index.js';
 import * as getGroupedCategories from './categories/get-grouped-categories/index.js';
 import * as updateCategoryGroup from './categories/update-category-group/index.js';
 import * as updateCategory from './categories/update-category/index.js';
+import * as closeAccount from './close-account/index.js';
+import * as createAccount from './create-account/index.js';
+import * as deleteAccount from './delete-account/index.js';
 import * as getAccounts from './get-accounts/index.js';
+import * as reopenAccount from './reopen-account/index.js';
+import * as updateAccount from './update-account/index.js';
 import * as getTransactions from './get-transactions/index.js';
 import * as monthlySummary from './monthly-summary/index.js';
 import * as createPayee from './payees/create-payee/index.js';
@@ -45,6 +50,11 @@ const readTools = [
 ];
 
 const writeTools = [
+  createAccount,
+  updateAccount,
+  closeAccount,
+  reopenAccount,
+  deleteAccount,
   createCategory,
   updateCategory,
   deleteCategory,
