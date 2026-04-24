@@ -19,10 +19,12 @@ import * as closeAccount from './close-account/index.js';
 import * as createAccount from './create-account/index.js';
 import * as deleteAccount from './delete-account/index.js';
 import * as getAccounts from './get-accounts/index.js';
+import * as getBudgetMonth from './get-budget-month/index.js';
 import * as reopenAccount from './reopen-account/index.js';
 import * as updateAccount from './update-account/index.js';
 import * as getTransactions from './get-transactions/index.js';
 import * as monthlySummary from './monthly-summary/index.js';
+import * as setBudgetAmount from './set-budget-amount/index.js';
 import * as createPayee from './payees/create-payee/index.js';
 import * as deletePayee from './payees/delete-payee/index.js';
 import * as getPayees from './payees/get-payees/index.js';
@@ -44,6 +46,7 @@ const readTools = [
   monthlySummary,
   balanceHistory,
   getAccounts,
+  getBudgetMonth,
   getGroupedCategories,
   getPayees,
   getRules,
@@ -55,6 +58,7 @@ const writeTools = [
   closeAccount,
   reopenAccount,
   deleteAccount,
+  setBudgetAmount,
   createCategory,
   updateCategory,
   deleteCategory,
