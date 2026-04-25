@@ -232,6 +232,47 @@ docker run -i --rm \
 > ⚠️ Important: When using --enable-bearer, the BEARER_TOKEN environment variable must be set.  
 > 🔒 This is highly recommended if you're exposing your server via a public URL.
 
+## Running a REST API Server
+
+In addition to the MCP transports, the same binary can run a plain REST/JSON API alongside (or instead of) the MCP server. This is useful when you want to expose Actual data to non-MCP consumers — e.g. a Grist `REQUEST()` formula, a Cloudflare Worker, a small dashboard, or any client that just wants HTTP+JSON.
+
+```bash
+docker run -i --rm \
+  -p 3001:3001 \
+  -v "/path/to/your/data:/data" \
+  -e ACTUAL_PASSWORD="your-password" \
+  -e ACTUAL_SERVER_URL="http://your-actual-server.com" \
+  -e ACTUAL_BUDGET_SYNC_ID="your-budget-id" \
+  -e REST_API_KEY="optional-bearer-key" \
+  sstefanov/actual-mcp:latest \
+  --rest --port 3001
+```
+
+`--rest` is mutually exclusive with `--sse` (the MCP HTTP transport). When `--rest` is set, the MCP server is not started; the process initializes Actual once at startup and serves HTTP until SIGINT/SIGTERM.
+
+### Endpoints
+
+All under the `/api/v1/` prefix and return `{ data: ... }` on success / `{ error: ... }` on failure.
+
+| Method | Path | Description |
+|---|---|---|
+| GET | `/healthz` | Liveness probe (no auth required, even when `REST_API_KEY` is set) |
+| GET | `/accounts` | All accounts with balances |
+| GET | `/accounts/:id` | Single account |
+| GET | `/accounts/:id/transactions?start=YYYY-MM-DD&end=YYYY-MM-DD` | Transaction range |
+| GET | `/categories/grouped` | Category groups |
+| GET | `/payees` | Payees list |
+| GET | `/budget/:month` | Full budget month (`YYYY-MM`) |
+| POST | `/sync` | Trigger an `api.sync()` to refresh local cache |
+
+### Authentication
+
+If `REST_API_KEY` is set, requests must include `Authorization: Bearer <key>`. If unset, the server runs unauthenticated (intended for local docker networks). The healthcheck endpoint is always reachable so docker-compose `healthcheck:` works without credentials.
+
+### Concurrency
+
+The Actual API package is not designed for concurrent calls; the REST server serializes data-layer access through a single-flight queue (`p-queue`, concurrency 1).
+
 ## Example Queries
 
 Once connected, you can ask Claude questions like:

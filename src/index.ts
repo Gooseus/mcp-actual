@@ -20,6 +20,7 @@ import { randomUUID } from 'node:crypto';
 import { parseArgs } from 'node:util';
 import { initActualApi, shutdownActualApi } from './actual-api.js';
 import { fetchAllAccounts } from './core/data/fetch-accounts.js';
+import { runRestMode } from './rest/server.js';
 import { createServer } from './server.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 
@@ -30,6 +31,7 @@ dotenv.config({ path: '.env', quiet: true } as Parameters<typeof dotenv.config>[
 const {
   values: {
     sse: useSse,
+    rest: useRest,
     'enable-write': enableWrite,
     'enable-bearer': enableBearer,
     port,
@@ -39,6 +41,7 @@ const {
 } = parseArgs({
   options: {
     sse: { type: 'boolean', default: false },
+    rest: { type: 'boolean', default: false },
     'enable-write': { type: 'boolean', default: false },
     'enable-bearer': { type: 'boolean', default: false },
     port: { type: 'string' },
@@ -48,7 +51,12 @@ const {
   allowPositionals: true,
 });
 
-const resolvedPort = port ? parseInt(port, 10) : 3000;
+if (useSse && useRest) {
+  console.error('--sse and --rest are mutually exclusive');
+  process.exit(2);
+}
+
+const resolvedPort = port ? parseInt(port, 10) : useRest ? 3001 : 3000;
 
 // Bearer authentication middleware
 const bearerAuth = (req: Request, res: Response, next: NextFunction): void => {
@@ -156,6 +164,11 @@ async function main(): Promise<void> {
   if (process.env.ACTUAL_SERVER_URL && !process.env.ACTUAL_PASSWORD) {
     console.error('Warning: ACTUAL_SERVER_URL is set but ACTUAL_PASSWORD is not.');
     console.error('If your server requires authentication, initialization will fail.');
+  }
+
+  if (useRest) {
+    await runRestMode({ port: resolvedPort });
+    return;
   }
 
   if (useSse) {

@@ -26,5 +26,7 @@ RUN npm ci --omit=dev
 
 RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev
 
-EXPOSE 3000
+EXPOSE 3000 3001
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
+  CMD wget -qO- http://localhost:${PORT:-3001}/api/v1/healthz || exit 1
 ENTRYPOINT ["node", "build/index.js"]
