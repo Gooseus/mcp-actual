@@ -10,6 +10,7 @@ import api from '@actual-app/api';
 import { Router } from 'express';
 import { initActualApi } from '../../actual-api.js';
 import { asyncHandler } from '../errors.js';
+import { bumpGristRefreshToken } from '../grist-bump.js';
 import { runQueued } from '../queue.js';
 
 export const syncRouter = Router();
@@ -21,6 +22,9 @@ syncRouter.post(
       await initActualApi();
       await api.sync();
     });
-    res.json({ data: { synced: true, at: new Date().toISOString() } });
+    const grist = await bumpGristRefreshToken();
+    res.json({
+      data: { synced: true, at: new Date().toISOString(), grist },
+    });
   })
 );

@@ -263,7 +263,7 @@ All under the `/api/v1/` prefix and return `{ data: ... }` on success / `{ error
 | GET | `/categories/grouped` | Category groups |
 | GET | `/payees` | Payees list |
 | GET | `/budget/:month` | Full budget month (`YYYY-MM`) |
-| POST | `/sync` | Trigger an `api.sync()` to refresh local cache |
+| POST | `/sync` | Trigger an `api.sync()` to refresh local cache (and optionally bump a Grist cell — see below) |
 
 ### Authentication
 
@@ -272,6 +272,20 @@ If `REST_API_KEY` is set, requests must include `Authorization: Bearer <key>`. I
 ### Concurrency
 
 The Actual API package is not designed for concurrent calls; the REST server serializes data-layer access through a single-flight queue (`p-queue`, concurrency 1).
+
+### Optional: Grist refresh-token bump on /sync
+
+Grist's `REQUEST()` formula function caches responses by content-hash and the reactive engine only re-runs formulas when their declared dependencies change. To make a Grist sheet that pulls from this REST API auto-refresh, create a `Settings` table in Grist with a row `key='refresh_token', value='1'`, and reference it from your `REQUEST()` formulas via `params={'nonce': Settings.lookupOne(key='refresh_token').value}`. Then set the following env vars on the REST server:
+
+| Var | Description |
+|---|---|
+| `GRIST_URL` | Base URL of your Grist instance (e.g. `http://grist:8484`) |
+| `GRIST_DOC_ID` | The 22-char doc ID containing the Settings table |
+| `GRIST_API_KEY` | A Grist API key with edit access to that doc |
+| `GRIST_REFRESH_TABLE` | Optional, defaults to `Settings` |
+| `GRIST_REFRESH_KEY` | Optional, defaults to `refresh_token` |
+
+When all three required vars are set, every successful `POST /api/v1/sync` will PATCH the Settings row to a new timestamp value, busting the REQUEST cache and forcing every dependent formula to re-fetch. The bump is non-fatal: if Grist is unreachable, the response is still 200 with `data.grist.ok = false` so you can detect it. If the env vars are unset, sync behaves exactly as before with `data.grist.attempted = false`.
 
 ## Example Queries
 
